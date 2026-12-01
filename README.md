@@ -5,7 +5,7 @@ Live DirectPoll voting results in LibreOffice Impress presentations.
 LibreOffice OpenPoll is an independent integration that displays a live [DirectPoll](https://directpoll.com/) results page over a resizable placeholder in a full-screen LibreOffice Impress slideshow. It follows slide changes and the selected presentation monitor, so the presenter can stay in Impress while the audience votes on their phones.
 
 **Current release target: v0.3.2 · Windows x64**  
-**Linux / Ubuntu: planned, not implemented.**
+**Linux / Ubuntu: experimental X11 development branch; installer awaiting native validation.**
 
 ## Download and install
 
@@ -44,7 +44,7 @@ Use a separate poll slide for each result URL as needed. Save the `.odp` file to
 | Standalone companion, startup / shutdown | Tested |
 | Lightweight Windows installer and uninstaller | Tested |
 | Independent Windows installation with missing .NET Desktop Runtime | Tested with v0.3.1 |
-| Linux / Ubuntu companion and installer | Planned |
+| Linux / Ubuntu companion and installer | Experimental; nested X11 prototype tested, native package validation pending |
 
 The lightweight application folder was measured at 1.9 MB and the installed application at approximately 3 MB on the development machine, excluding shared system runtimes. The v0.3.2 installer changes the runtime download link and guidance, not the companion code. The revised installer should be smoke-tested before publication.
 
@@ -60,7 +60,7 @@ Limitations: one top-level poll rectangle per slide; full-screen slideshow only;
 
 - [`extension/`](extension/): Python/UNO menu extension source and metadata.
 - [`platforms/windows/`](platforms/windows/): C# companion, Python monitor, and Inno Setup project.
-- [`platforms/linux/`](platforms/linux/): future Linux design notes; no implementation or installer.
+- [`platforms/linux/`](platforms/linux/): experimental GTK/WebKitGTK companion, Ubuntu package builder and test instructions.
 - [`tools/`](tools/): reproducible extension packaging helper.
 - [`docs/`](docs/): user guide, architecture, development and release instructions.
 

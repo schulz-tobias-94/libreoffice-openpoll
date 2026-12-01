@@ -288,4 +288,28 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--desktop" in sys.argv[1:]:
+        # A graphical launcher has no terminal; surface startup failures.
+        import contextlib
+        import io
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            result = main()
+        if result:
+            message = errors.getvalue().strip() or "OpenPoll could not start."
+            try:
+                import gi
+                gi.require_version("Gtk", "3.0")
+                from gi.repository import Gtk
+                if Gtk.init_check()[0]:
+                    dialog = Gtk.MessageDialog(
+                        message_type=Gtk.MessageType.ERROR,
+                        buttons=Gtk.ButtonsType.CLOSE,
+                        text="LibreOffice OpenPoll could not start")
+                    dialog.format_secondary_text(message)
+                    dialog.run()
+                    dialog.destroy()
+            except (ImportError, ValueError, RuntimeError):
+                pass
+        sys.exit(result)
     sys.exit(main())

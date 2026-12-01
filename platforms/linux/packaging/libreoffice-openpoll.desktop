@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LibreOffice OpenPoll
+Comment=Present live DirectPoll results in LibreOffice Impress (experimental X11)
+Exec=libreoffice-openpoll --desktop
+Icon=libreoffice-impress
+Terminal=false
+Categories=Office;Presentation;
+StartupNotify=false

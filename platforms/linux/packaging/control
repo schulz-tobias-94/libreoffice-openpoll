@@ -1,0 +1,12 @@
+Package: libreoffice-openpoll
+Version: 0.4.0~alpha1
+Section: editors
+Priority: optional
+Architecture: all
+Maintainer: LibreOffice OpenPoll contributors <288295679+schulz-tobias-94@users.noreply.github.com>
+Depends: python3, libreoffice-impress, python3-uno, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1, python3-xlib
+Homepage: https://github.com/schulz-tobias-94/libreoffice-openpoll
+Description: Experimental live DirectPoll results for LibreOffice Impress
+ Python GTK and WebKitGTK companion for full-screen presentations.
+ Includes the shared Impress menu extension. Requires a single-monitor
+ X11 session; native Wayland and multi-monitor setups are not supported.
