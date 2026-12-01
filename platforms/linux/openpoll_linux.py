@@ -11,6 +11,8 @@ import threading
 import uuid
 from urllib.parse import urlsplit
 
+from x11_visibility import PresentationVisibility
+
 ROOT = Path(__file__).resolve().parents[2]
 MONITOR = ROOT / "platforms" / "windows" / "uno_monitor.py"
 
@@ -67,9 +69,10 @@ def office_running():
 
 
 class Overlay:
-    def __init__(self, Gtk, Gdk, GLib, WebKit2, display):
+    def __init__(self, Gtk, Gdk, GLib, WebKit2, display, visibility):
         self.Gdk, self.GLib, self.WebKit2 = Gdk, GLib, WebKit2
         self.display = display
+        self.visibility = visibility
         self.current_url = None
         self.last_geometry = None
         self.last_status = None
@@ -122,7 +125,8 @@ class Overlay:
                 print("UNO:", status, flush=True)
             self.last_status = status
         url = state.get("Url")
-        if state.get("Slide", 0) <= 0 or not valid_url(url):
+        if (state.get("Slide", 0) <= 0 or not valid_url(url)
+                or not self.visibility.active()):
             self.hide()
             return False
         # First prototype is explicitly single-display. Do not guess the
@@ -157,9 +161,12 @@ class Overlay:
         return False
 
     def raise_if_visible(self):
-        if self.window.get_visible() and self.window.get_window() is not None:
-            self.window.get_window().raise_()
-            self.Gdk.flush()
+        if self.window.get_visible():
+            if not self.visibility.active():
+                self.hide()
+            elif self.window.get_window() is not None:
+                self.window.get_window().raise_()
+                self.Gdk.flush()
         return False
 
 
@@ -219,7 +226,12 @@ def main():
         print("This prototype requires a single X11 monitor.", file=sys.stderr)
         return 1
 
-    overlay = Overlay(Gtk, Gdk, GLib, WebKit2, display)
+    try:
+        visibility = PresentationVisibility()
+    except (ImportError, OSError, RuntimeError) as exc:
+        print("Cannot initialize X11 visibility checks:", exc, file=sys.stderr)
+        return 1
+    overlay = Overlay(Gtk, Gdk, GLib, WebKit2, display, visibility)
     pipe = "OpenPoll_" + uuid.uuid4().hex
     office_env = dict(os.environ, SAL_USE_VCLPLUGIN="gen")
     monitor = None
@@ -261,8 +273,6 @@ def main():
         threading.Thread(target=read_monitor, daemon=True).start()
         print("OpenPoll Linux ready (experimental X11, single monitor).",
               flush=True)
-        print("End the slideshow before switching to other applications.",
-              flush=True)
         Gtk.main()
     except OSError as exc:
         print("Could not start OpenPoll:", exc, file=sys.stderr)
@@ -270,7 +280,10 @@ def main():
     finally:
         stopping.set()
         overlay.hide()
-        stop_monitor(monitor)
+        try:
+            stop_monitor(monitor)
+        finally:
+            visibility.close()
     return 0
 
 

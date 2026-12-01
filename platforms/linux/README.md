@@ -16,13 +16,16 @@ Ubuntu 24.04.5 under WSL2, LibreOffice 24.2.7.2:
   switching to an unmanaged GTK popup worked in Xephyr + Openbox.
 - Direct WSLg window stacking was not reliable with the managed overlay.
 
-The reorganized companion needs regression testing. These findings do not
+The reorganized companion and all six initial unit tests passed in Xephyr +
+Openbox, including forward/backward navigation and Escape. Show-desktop mode
+exposed a lingering unmanaged popup; this revision adds a visibility check.
+The new focus behavior still needs regression testing. These findings do not
 establish native Ubuntu, Wayland or multi-monitor compatibility.
 
 ## Development dependencies (Ubuntu 24.04)
 
 ```bash
-sudo apt install libreoffice-impress python3-uno python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+sudo apt install libreoffice-impress python3-uno python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 python3-xlib
 ```
 
 Use the distribution's /usr/bin/python3, not a virtual environment that cannot
@@ -47,8 +50,8 @@ from the repository root:
 
 Open an ODP with a DirectPoll placeholder (or insert one via the DirectPoll
 menu), start a full-screen slideshow with F5, and navigate to the poll slide.
-End the slideshow before switching to other applications. Close LibreOffice to
-end the companion session, or use Ctrl+C in the terminal to stop the companion.
+Close LibreOffice to end the companion session, or use Ctrl+C in the terminal
+to stop the companion.
 
 The companion starts LibreOffice with a unique local UNO pipe and reuses the
 existing monitor at platforms/windows/uno_monitor.py. The path is intentional
@@ -72,10 +75,12 @@ No WSL-specific workaround is included in the companion.
 - Experimental, single-monitor X11 only. The companion refuses native Wayland
   sessions and multi-monitor setups rather than guessing display coordinates.
 - One poll placeholder per full-screen slide, as in the Windows release.
-- The unmanaged popup is not governed by normal window-manager stacking;
-  it can remain above unrelated windows while a poll slide is active. End the
-  slideshow before switching apps. Focus-aware hiding is a required follow-up
-  before general desktop use.
+- The unmanaged popup is not governed by normal window-manager stacking.
+  The companion now checks EWMH active-window, fullscreen, hidden, PID and
+  show-desktop properties on each UNO update (normally every 200 ms). Missing
+  or unverifiable active-window metadata keeps the popup hidden. This requires
+  an EWMH-compatible X11 window manager and still needs GUI validation; it is
+  not a security boundary or an exact UNO-to-X11 window identity mapping.
 - GTK and the generic LibreOffice backend must be tested on native Ubuntu.
 - Mixed DPI, multi-monitor detection, presenter console, and shutdown/restart
   regression testing remain outstanding.
@@ -93,8 +98,8 @@ These cover URL checks and slide geometry; they do not replace GUI testing.
 
 ## Roadmap
 
-1. Regression-test the reorganized companion and confirm keyboard navigation.
-2. Hide the unmanaged overlay on focus changes and improve browser failure handling.
+1. Verify focus-aware hiding and restoration, including show-desktop mode.
+2. Improve browser failure handling and test startup/shutdown.
 3. Validate native Ubuntu X11 and implement monitor/display mapping.
 4. Add a user-facing launcher and test lifecycle handling.
 5. Investigate Wayland separately; do not assume XWayland gives native placement.
