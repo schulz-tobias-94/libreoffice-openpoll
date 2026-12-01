@@ -1,0 +1,1 @@
+Adds a DirectPoll menu to Impress for inserting a resizable poll placeholder. Requires the existing DirectPoll monitor launcher for live rendering. No network calls, background tasks or startup changes are made by this extension. Prototype, not affiliated with DirectPoll or LibreOffice.

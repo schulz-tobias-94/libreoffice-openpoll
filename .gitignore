@@ -1,0 +1,37 @@
+# Build and installer output
+**/bin/
+**/obj/
+**/InstallerOutput/
+*.exe
+*.msi
+*.dll
+*.pdb
+*.oxt
+*.deb
+*.AppImage
+*.rpm
+artifacts/
+dist/
+# Local development
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+# Local files may contain poll links or personal data
+*.odp
+*.odt
+*.pptx
+*.log
+BrowserData/
+CSharpCompanionBrowserData/
+Thumbs.db
+.DS_Store
+
+# Windows download metadata
+*:Zone.Identifier
